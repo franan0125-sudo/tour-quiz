@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <title>114年領隊導遊全科題庫訓練系統</title>
+    <style>
+        :root { --p: #2563eb; --s: #10b981; --w: #ef4444; --bg: #f1f5f9; }
+        body { font-family: "Microsoft JhengHei", sans-serif; background: var(--bg); margin: 0; padding: 20px; }
+        .container { max-width: 900px; margin: 0 auto; background: white; padding: 30px; border-radius: 15px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); }
+        .nav { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 20px; }
+        .nav button { padding: 15px; border: none; border-radius: 8px; cursor: pointer; background: #e2e8f0; font-weight: bold; transition: 0.3s; font-size: 16px; }
+        .nav button.active { background: var(--p); color: white; }
+        .stats { background: #334155; color: white; padding: 15px; border-radius: 8px; display: flex; justify-content: space-around; margin-bottom: 20px; position: sticky; top: 0; z-index: 100; }
+        .q-card { border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; margin-bottom: 20px; background: #fff; }
+        .q-text { font-size: 1.15em; font-weight: bold; margin-bottom: 15px; line-height: 1.5; }
+        .options { display: flex; flex-direction: column; gap: 12px; }
+        .opt { padding: 15px; border: 2px solid #e2e8f0; border-radius: 8px; cursor: pointer; transition: 0.2s; }
+        .opt:hover { background: #f8fafc; border-color: var(--p); }
+        .opt.correct { background: #dcfce7 !important; border-color: var(--s) !important; color: #166534; font-weight: bold; }
+        .opt.wrong { background: #fee2e2 !important; border-color: var(--w) !important; color: #991b1b; }
+        .disabled { pointer-events: none; opacity: 0.8; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1 style="text-align:center; color:var(--p);">114年領隊導遊考前衝刺</h1>
+    
+    <div class="nav">
+        <button onclick="loadSubject('english')" id="btn-english">外國語 (英語)</button>
+        <button onclick="loadSubject('practice')" id="btn-practice">領隊實務</button>
+        <button onclick="loadSubject('regulations')" id="btn-regulations">領隊法規</button>
+        <button onclick="loadSubject('resources')" id="btn-resources">觀光資源</button>
+    </div>
+
+    <div class="stats" id="stats-bar" style="display:none;">
+        <div>科目：<span id="cur-sub">-</span></div>
+        <div>答題：<span id="count">0</span> / <span id="total">0</span></div>
+        <div>正確率：<span id="accuracy">0%</span></div>
+    </div>
+
+    <div id="quiz-container">
+        <p style="text-align:center; padding: 50px; color: #64748b;">請點選上方科目載入題目資料</p>
+    </div>
+</div>
+
+<script>
+const allData = {
+    english: [
+        // 1-40 字彙與語法
+        { q: "1. The Maui wildfire in Hawaii last year took 102 lives and ______ 80% of the town of Lahaina.", a: "B", o: ["saved", "destroyed", "improved", "built"] },
+        { q: "2. People who are in the U.S. illegally are not taking native citizens' jobs because they often take on positions that native workers are ______ to fill, such as agriculture and food processing jobs.", a: "D", o: ["delighted", "delight", "willing", "unwilling"] },
+        { q: "3. Nature is very ______. If you destroy nature, nature will destroy you.", a: "B", o: ["kind", "unforgiving", "generous", "patient"] },
+        { q: "4. The only real mistake is the one from which we learn ______. Mistakes teach us only if we choose to learn.", a: "C", o: ["anything", "something", "nothing", "everything"] },
+        { q: "5. Far and ______: Most Europeans go on holidays in Europe.", a: "C", o: ["beyond", "above", "away", "wide"] },
+        { q: "6. Leaders of European Union countries arrived in Brussels for a ______ on the region's top jobs.", a: "A", o: ["summit", "party", "protest", "concert"] },
+        { q: "7. Russia's ______ of Ukraine has caused a significant impact on global energy prices.", a: "B", o: ["invitation", "invasion", "invention", "investment"] },
+        { q: "8. The United Nations is working to ______ the conflict in the Middle East.", a: "A", o: ["resolve", "increase", "ignore", "create"] },
+        { q: "9. The airline ______ its flight schedule due to the approaching hurricane.", a: "B", o: ["continued", "adjusted", "ignored", "expanded"] },
+        { q: "10. Passengers are advised to ______ at the airport at least three hours before their international flight.", a: "B", o: ["leave", "arrive", "stay", "wait"] },
+        { q: "11. The hotel provides a ______ shuttle service to and from the airport.", a: "A", o: ["complimentary", "costly", "slow", "private"] },
+        { q: "12. The tour guide's ______ of the historical site was both informative and engaging.", a: "D", o: ["silence", "question", "denial", "description"] },
+        { q: "13. It is ______ to carry a copy of your passport while traveling abroad.", a: "C", o: ["risky", "illegal", "advisable", "useless"] },
+        { q: "14. The museum's collection of ______ artifacts attracts thousands of visitors every year.", a: "B", o: ["modern", "ancient", "cheap", "fake"] },
+        { q: "15. Travelers should be ______ of local customs and traditions to avoid offending anyone.", a: "D", o: ["ignorant", "afraid", "careless", "mindful"] },
+        { q: "16. The high-speed train ______ passengers with a comfortable and efficient way to travel.", a: "C", o: ["stops", "hurts", "provides", "limits"] },
+        { q: "17. The island is known for its ______ beaches and crystal-clear water.", a: "D", o: ["crowded", "polluted", "noisy", "pristine"] },
+        { q: "18. The travel agency offers a variety of ______ packages to suit different budgets.", a: "B", o: ["expensive", "customized", "boring", "standard"] },
+        { q: "19. The local market is a great place to ______ authentic souvenirs and crafts.", a: "A", o: ["find", "lose", "hide", "break"] },
+        { q: "20. The airline apologized for the ______ caused by the cancellation of the flight.", a: "B", o: ["joy", "inconvenience", "fun", "success"] },
+        { q: "21. The city's ______ transportation system makes it easy for tourists to get around.", a: "D", o: ["confusing", "broken", "slow", "reliable"] },
+        { q: "22. Travelers are encouraged to ______ their experiences on social media.", a: "B", o: ["hide", "share", "ignore", "forget"] },
+        { q: "23. The hotel room was ______ with all the necessary amenities.", a: "C", o: ["empty", "dirty", "equipped", "small"] },
+        { q: "24. The tour guide reminded the group to ______ together during the walk through the forest.", a: "A", o: ["stay", "run", "separate", "fight"] },
+        { q: "25. The national park is a ______ for many endangered species.", a: "D", o: ["factory", "prison", "market", "sanctuary"] },
+        { q: "26. The traveler felt a sense of ______ when they finally reached the mountain peak.", a: "B", o: ["failure", "accomplishment", "sadness", "boredom"] },
+        { q: "27. The local cuisine is ______ for its bold flavors and unique ingredients.", a: "C", o: ["ignored", "hated", "renowned", "hidden"] },
+        { q: "28. The airline offers ______ seating for passengers who want more legroom.", a: "A", o: ["premium", "basic", "cheap", "uncomfortable"] },
+        { q: "29. The museum's ______ display the history of the region from ancient times to the present.", a: "C", o: ["books", "movies", "exhibits", "shops"] },
+        { q: "30. The traveler was ______ to see so many beautiful temples in the city.", a: "B", o: ["scared", "amazed", "bored", "angry"] },
+        { q: "31. The tour guide provided ______ tips on how to stay safe while exploring the city.", a: "A", o: ["practical", "useless", "dangerous", "wrong"] },
+        { q: "32. The hotel's staff is ______ and always ready to help guests with their needs.", a: "C", o: ["rude", "lazy", "courteous", "angry"] },
+        { q: "33. The travel documentary ______ the beauty of the Amazon rainforest.", a: "B", o: ["hides", "showcases", "destroys", "ignores"] },
+        { q: "34. The traveler decided to ______ their trip by two days to see more of the country.", a: "C", o: ["shorten", "cancel", "extend", "end"] },
+        { q: "35. The airline's ______ policy allows passengers to change their flights for a small fee.", a: "A", o: ["flexible", "strict", "hidden", "no"] },
+        { q: "36. The city's ______ landmarks are a must-see for any first-time visitor.", a: "B", o: ["ugly", "iconic", "boring", "new"] },
+        { q: "37. The traveler was ______ by the vibrant colors and sounds of the local festival.", a: "D", o: ["annoyed", "scared", "bored", "captivated"] },
+        { q: "38. The hotel's rooftop bar offers ______ views of the city skyline.", a: "A", o: ["stunning", "poor", "blocked", "ugly"] },
+        { q: "39. The tour guide ______ the importance of preserving the historical site for future generations.", a: "C", o: ["ignored", "forgot", "emphasized", "denied"] },
+        { q: "40. The traveler felt ______ to have had the opportunity to visit such a beautiful place.", a: "B", o: ["sad", "privileged", "angry", "unlucky"] },
+
+        // 41-55 克漏字 (文章略，直接出題)
+        { q: "41. [Sustainable Tourism] It aims to reduce negative impacts. It (41) ______ the local environment.", a: "A", o: ["respects", "destroys", "ignores", "pollutes"] },
+        { q: "42. [Sustainable Tourism] Travelers are encouraged to use (42) ______ transportation.", a: "D", o: ["private", "expensive", "harmful", "public"] },
+        { q: "43. [Sustainable Tourism] (43) ______ local products helps the economy.", a: "C", o: ["Ignoring", "Stealing", "Buying", "Hating"] },
+        { q: "44. [Sustainable Tourism] This (44) ______ ensures that tourism can continue for years.", a: "B", o: ["problem", "approach", "danger", "mistake"] },
+        { q: "45. [Sustainable Tourism] Education is (45) ______ to the success of sustainable tourism.", a: "A", o: ["key", "bad", "useless", "minor"] },
+        { q: "46. [Solo Travel] Solo travel is (46) ______ popular among young people.", a: "C", o: ["less", "never", "increasingly", "rarely"] },
+        { q: "47. [Solo Travel] It offers the (47) ______ to explore at your own pace.", a: "B", o: ["danger", "freedom", "fear", "cost"] },
+        { q: "48. [Solo Travel] However, safety should always be your (48) ______ concern.", a: "A", o: ["primary", "last", "least", "minor"] },
+        { q: "49. [Solo Travel] You should (49) ______ your research before you go.", a: "D", o: ["forget", "avoid", "stop", "do"] },
+        { q: "50. [Solo Travel] Solo travel helps you build (50) ______ and independence.", a: "D", o: ["fear", "sadness", "doubt", "confidence"] },
+        { q: "51. [AI in Travel] AI can analyze data to provide (51) ______ recommendations.", a: "C", o: ["wrong", "random", "personalized", "useless"] },
+        { q: "52. [AI in Travel] Chatbots can provide (52) ______ customer service.", a: "B", o: ["slow", "instant", "rude", "limited"] },
+        { q: "53. [AI in Travel] This technology (53) ______ the overall travel experience.", a: "A", o: ["enhances", "ruins", "ignores", "stops"] },
+        { q: "54. [AI in Travel] Many companies are (54) ______ heavily in AI.", a: "D", o: ["hiding", "losing", "spending", "investing"] },
+        { q: "55. [AI in Travel] The future of travel will (55) ______ be shaped by AI.", a: "B", o: ["never", "undoubtedly", "unlikely", "rarely"] },// 56-60 閱讀: 大堡礁 (Great Barrier Reef)
+        { q: "56. What is the main threat to the Great Barrier Reef?", a: "D", o: ["Overfishing", "Pollution", "Tourism", "Climate change"] },
+        { q: "57. What causes coral bleaching?", a: "B", o: ["Cold water", "Warmer ocean temperatures", "Too much salt", "Fish attacks"] },
+        { q: "58. What happens to coral when it bleaches?", a: "C", o: ["It grows", "It turns green", "It loses its color and food source", "It becomes harder"] },
+        { q: "59. How much of the reef has been affected by bleaching since 2016?", a: "A", o: ["Over 90%", "Only 10%", "None", "50%"] },
+        { q: "60. What is being done to save the reef?", a: "C", o: ["Nothing", "Closing the reef", "Efforts to reduce emissions and plant coral", "Removing all fish"] },
+
+        // 61-65 閱讀: 日本禮儀 (Japanese Etiquette)
+        { q: "61. Why is it important to remove shoes in Japan?", a: "B", o: ["To show off socks", "To keep floors clean and respect the home", "To walk faster", "To save money"] },
+        { q: "62. What should you do before entering a communal bath (Sento)?", a: "A", o: ["Wash your body thoroughly", "Bring your own soap", "Wear a swimsuit", "Talk loudly"] },
+        { q: "63. How should you give and receive business cards in Japan?", a: "D", o: ["With one hand", "Throwing them", "Using a box", "With both hands and a bow"] },
+        { q: "64. Is tipping common in Japan?", a: "B", o: ["Yes, everywhere", "No, it can be seen as rude", "Only in taxis", "Only for tour guides"] },
+        { q: "65. What is 'Omotenashi'?", a: "C", o: ["A type of food", "A traditional dress", "Wholehearted hospitality", "A Japanese city"] },
+
+        // 66-70 閱讀: 數位遊牧民族 (Digital Nomads)
+        { q: "66. What defines a digital nomad?", a: "B", o: ["A person who hates technology", "Someone who works remotely while traveling", "A professional athlete", "A person who never leaves home"] },
+        { q: "67. What is the most important tool for a digital nomad?", a: "A", o: ["Reliable internet", "A car", "A tent", "A camera"] },
+        { q: "68. What is a challenge mentioned for digital nomads?", a: "C", o: ["Too much money", "No travel options", "Loneliness and lack of routine", "Too much free time"] },
+        { q: "69. Which cities are popular for digital nomads?", a: "D", o: ["Industrial zones", "Small villages only", "Deserts", "Cities with low costs and good Wi-Fi"] },
+        { q: "70. Has the number of digital nomads increased recently?", a: "A", o: ["Yes, significantly after the pandemic", "No, it is decreasing", "It has stayed the same", "Only in the US"] },
+
+        // 71-75 閱讀: 太空旅遊 (Space Tourism)
+        { q: "71. Which company is mentioned as a pioneer in space tourism?", a: "D", o: ["Apple", "Toyota", "NASA", "SpaceX/Blue Origin"] },
+        { q: "72. What is the current main barrier for space tourism?", a: "B", o: ["Lack of oxygen", "Extremely high costs", "No interest", "No rockets"] },
+        { q: "73. Who was the first private citizen to pay for a trip to space?", a: "C", o: ["Elon Musk", "Jeff Bezos", "Dennis Tito", "Richard Branson"] },
+        { q: "74. What do critics say about space tourism?", a: "A", o: ["It's bad for the environment", "It's too cheap", "It's too safe", "It's boring"] },
+        { q: "75. What is the long-term goal of space tourism companies?", a: "B", o: ["To close down", "To make space travel accessible to more people", "To only serve billionaires", "To find aliens"] },
+
+        // 76-80 閱讀: 郵輪居住 (Cruise Ship Odyssey)
+        { q: "76. What is the main feature of the Odyssey?", a: "B", o: ["It's a submarine", "It offers long-term living options (up to 15 years)", "It's free", "It only goes to one island"] },
+        { q: "77. What makes it different from traditional cruises?", a: "C", o: ["It has more food", "It is smaller", "It is a residential ship", "It has no staff"] },
+        { q: "78. What was the ship 'The World'?", a: "A", o: ["The first residential cruise ship", "A warship", "A cargo ship", "A museum"] },
+        { q: "79. What does the word 'perpetual' mean in the text?", a: "D", o: ["Temporary", "Occasional", "Expensive", "Never-ending/Permanent"] },
+        { q: "80. What does the word 'viable' mean in the text?", a: "B", o: ["Impossible", "Practical/Feasible", "Undesirable", "Unlikely"] }
+    ],
+
+
+    practice: [
+        { q: "在導覽中，如何有效吸引參加者的注意力？", a: "C", o: ["使用冗長的背景資料", "單一地講述事實", "提出有趣的問題並鼓勵互動", "僅依賴解說視聽器材"] },
+        { q: "規劃行程時，「最重要」的考量因素是什麼？", a: "D", o: ["旅遊景點的數量", "住宿的豪華程度", "行程的總費用", "顧客的需求和喜好"] },
+        { q: "出發前，領隊應該如何提醒團員注意旅遊安全？", a: "B", o: ["強調行程安排", "詳細的安全提示，如當地風俗和法律", "強調酒店的設施", "無需特別提醒，大家都知道"] },
+        { q: "消費者在旅遊決策過程中，通常會經歷幾個階段，請依發生先後順序排列：", a: "D", o: ["購買決策→問題認知→資訊蒐集→替代方案評估→購後行為", "替代方案評估→問題認知→資訊蒐集→購買決策→購後行為", "資訊蒐集→問題認知→購買決策→替代方案評估→購後行為", "問題認知→資訊蒐集→替代方案評估→購買決策→購後行為"] },
+        { q: "有關國際換日線之敘述，下列何者錯誤？", a: "BC", o: ["位於太平洋上", "是一條作為變更日期的直線", "以180度經線作為換日線", "從零度經線所在時區，向東每跨一個區間時鐘就撥快一小時"] },
+        { q: "赴歐洲旅遊時有關購物退稅規定，下列敘述何者錯誤？", a: "A", o: ["歐洲聯盟成員國退稅金額門檻皆一致", "歐洲最大兩家退稅公司，分別是 Global Blue 和 Premier Tax Free", "購物後，須向店家取得購物收據及退稅單", "於歐洲出境時，海關將視情況對旅客退稅商品進行檢查"] },
+        { q: "有關世界時區及時差之敘述，下列何者正確？", a: "C", o: ["中國境內劃分為五個時區，且各有時差", "澳洲墨爾本12月份為夏令時間，較臺灣快2小時", "美國本土劃分為四個時區，且各有時差", "泰國夏令時間較臺灣慢2小時"] },
+        { q: "世界各國國際機場及港口出入境之檢查，採取 C.L.Q. 制度，其中 C 是指：", a: "B", o: ["移民單位", "海關單位", "檢疫單位", "航警單位"] },
+        { q: "根據國際航空運輸協會(IATA)之全球機場代碼，下列敘述何者錯誤？", a: "D", o: ["SFO-舊金山", "PUS-釜山", "HAN-河內", "CXM-清邁"] },
+        { q: "兒童單獨搭機旅行的英文代碼為何？", a: "B", o: ["UF", "UM", "TX", "CB"] },
+        { q: "在航權規範中，新加坡航空(SQ)自新加坡(SIN)飛往臺北(TPE)，上下旅客後繼續飛往洛杉磯(LAX)。請問是屬於哪一種航權？", a: "C", o: ["第三航權", "第四航權", "第五航權", "第六航權"] },
+        { q: "有關電子機票與實體機票號碼，其差異在於電子機票沒有何種號碼？", a: "C", o: ["稽核號碼", "存根號碼", "檢查號碼", "序號號碼"] },
+        { q: "機票上註明 Subject to Load (或簡寫 Sub-load)，此機票屬於那一類票種？", a: "B", o: ["預定頭等艙機票", "限空位搭乘", "限定專屬會員使用", "開放訂位機票"] },
+        { q: "以里程計價法計算票價時，以 TPM 除以 MPM 的商數超過(大於)多少，應採用最低票價之組合方式(分段計價)收費？", a: "B", o: ["1.0", "1.25", "1.5", "1.75"] },
+        { q: "機票上訂位狀況(STATUS)出現 “NS” 代碼，其意思為何？", a: "B", o: ["無訂位，航段開放", "嬰兒不占座位", "機位候補", "機位確定"] },
+        { q: "請問北歐三小國 Denmark, Norway, Sweden 在 IATA 全球地理區域是歸類於哪一區？", a: "B", o: ["第一大區域(TC1)", "第二大區域(TC 2)", "第三大區域(TC3)", "第四大區域(TC4)"] },
+        { q: "用餐時，一位團員突然身體不適，兩眼直視但講不出話來，領隊首先要做的急救評估為何？", a: "B", o: ["檢查是否有肢體無力或麻木", "檢查口腔看是否有食物，問他是否噎到了", "檢查脖子，看頸動脈是否有脈搏", "檢查視力，看是否突然看不到"] },
+        { q: "對於成人實施基本救命術 CPR 時，若可以進行人工呼吸，其壓胸和吹氣的次數比應是：", a: "A", o: ["30:2", "15:2", "15:1", "30:1"] },
+        { q: "在外傷性出血急救時，下列哪一種狀況可以使用到止血帶止血法，效果較好？", a: "A", o: ["大腿遠端的動脈出血無法控制時", "手指、腳趾的靜脈出血", "頭皮外傷血流不止時", "腋下刀傷，傷口持續流血時"] },
+        { q: "使用 AED 予以急救，下列作法何者「不適當」？", a: "D", o: ["不論廠牌應先打開電源", "電源開啟後依照語音提示操作", "電極貼片貼在右胸前上及左胸側面腋下", "電擊後應隨即關閉電源以節約用電"] },
+        { q: "某位高齡團員突然不適，下列症狀何者較「不像是」腦中風前兆？", a: "A", o: ["起身後，突然天旋地轉站不穩", "突然一側的肢體無力", "突然出現說話口齒不清", "突然出現視力模糊看不到東西"] },
+        { q: "年輕團員突然失去意識、身體抽搐、咬牙吐沫，下列緊急處理何者「不適當」？", a: "B", o: ["原地保護，避免撞到造成二次傷害", "儘快用手把緊咬的牙關撥開並塞入衣物以免咬破舌頭", "維持側身姿勢讓口水流出", "記錄抽搐的時間及次數"] },
+        { q: "在野外若突然遭遇蜂群襲擊，下列處理方式何者較「不適當」？", a: "B", o: ["虎頭蜂螫應儘速送醫，嚴重時會休克", "遇到虎頭蜂應使用外套包住頭部就地臥倒不要動", "儘量穿著長袖衣褲，避免穿鮮艷衣服", "一般蜜蜂可用鑷子挑去螫針並冰敷"] },
+        { q: "當有意識傷患出現熱傷害或中暑時，下列處理順序何者最佳？", a: "B", o: ["脫衣→蔭涼→散熱→喝水→送醫", "蔭涼→脫衣→散熱→喝水→送醫", "蔭涼→散熱→脫衣→喝水→送醫", "蔭涼→脫衣→喝水→散熱→送醫"] },
+        { q: "出發前兩天通知未能取得機位無法出團，團費48,000元，依範本規定旅行社需賠償多少違約金？", a: "B", o: ["9,600元", "14,400元", "24,000元", "48,000元"] },
+        { q: "在倫敦遺失護照，回國申請補發時可以「免繳」下列何種文件？", a: "C", o: ["入國許可證副本", "身分證或戶籍謄本正本", "我國警察機關報案證明", "護照遺失作廢申報表"] },
+        { q: "外交部旅遊警示中的「橙色」警示表示：", a: "C", o: ["提醒注意", "特別注意並檢討應否前往", "避免非必要旅行", "不宜前往，宜儘速離境"] },
+        { q: "出發前兩天發現旅行社已倒閉，可透過哪些單位協助？(本題一律給分)", a: "ABCD", o: ["觀光署、品保協會、各公會", "觀光署、各地方公會、保險公司", "品保協會、各公會、保險公司", "觀光署、品保協會、全聯會、保險公司"] },
+        { q: "飯店告知少訂兩間房間，領隊處理方式何者「不妥」？", a: "B", o: ["取出訂房確認單積極爭取", "讓會說當地語言的團員自行溝通", "安撫旅客並查詢附近同級飯店", "尋求當地旅遊主管機關協助"] },
+        { q: "行李未隨機抵達需進行協尋，下列流程何者正確？(1)備好收據護照 (2)填遺失申報單 (3)要求新行李箱 (4)保管用品單據", a: "C", o: ["1,2,3", "2,3,4", "1,2,4", "1,3,4"] },
+        { q: "參加英法旅遊在英國期間要中止行程提早返國，領隊何種處理較正確？", a: "C", o: ["依照旅客意思自行脫隊", "請旅客完成後續行程再離團", "告知權利義務並盡善良管理人責任", "直接通報旅行社請旅客自行處理"] },
+        { q: "為預防團員走失，下列做法何者較「不適當」？", a: "D", o: ["發給團員飯店名片", "掌握團員聯絡電話與通訊軟體", "領隊應以整團行程為主，必要時求助導遊", "發生走失時，請求語言能力佳的團員協助尋找"] },
+        { q: "依保險規定，旅客護照遺失應於多久內報案，重製費用才能獲理賠？", a: "B", o: ["12小時", "24小時", "一星期", "一個月"] },
+        { q: "遇行李延遲或遺失，領隊應協助團員填寫何種文件？", a: "B", o: ["PNR", "PIR", "CD", "E/D Card"] },
+        { q: "飯店半夜火警警鈴大響時，下列敘述何者「錯誤」？", a: "A", o: ["儘快搭電梯至團員樓層喊叫逃生", "打電話尋求救援，說明房號待救", "往火、煙的反方向逃", "發現濃煙應退回房內，塞住門縫"] },
+        { q: "前往機場途中遊覽車拋錨，下列處理方式何者較「不適宜」？", a: "D", o: ["瞭解修復時間，考慮是否換車", "若時間緊迫，可考慮以計程車代替", "將旅客集中在安全地點", "請旅行社立即跟航空公司更改航班"] },
+        { q: "關於旅行社安排特約場所購物，下列敘述何者「錯誤」？", a: "B", o: ["應在行程表中預先載明內容", "旅客不想進店也應一同進入", "不得強迫購買", "不影響既定行程"] },
+        { q: "搭乘火車臥鋪若車廂門無法上鎖，下列敘述何者正確？", a: "B", o: ["貴重物品放架子上方便取用", "貴重物品隨身攜帶，並向乘務員反映", "行李放在車廂外走道旁", "行李集中放在領隊車廂，由領隊看管"] },
+        { q: "遭遇重大事故之處理要領，下列敘述何者「錯誤」？", a: "B", o: ["通知保險公司準備文件", "意外事故48小時內先電話向觀光署報備", "通知家屬並建立聯繫窗口", "處理退餐費與住宿費作業"] },
+        { q: "旅客在飯店遺失物品，領隊處理作為何者較「不適宜」？", a: "A", o: ["直接要求飯店賠償損失", "詢問物品置放過程", "報案處理", "請飯店協助尋找"] },
+        { q: "關於旅行團住宿安排，下列敘述何者正確？", a: "C", o: ["契約載明2人一房且含床頭小費", "房號不吉利可要求更換", "空調故障或菸味嚴重可請領隊處理", "未約定位置仍可要求面湖房"] },
+        { q: "面對旅館超賣（Overbook）狀況，領隊處理何者較「不適宜」？", a: "B", o: ["請旅館優先協助安排同級住宿", "就算一房難求，飯店大廳也可列入考慮讓旅客安身", "查詢附近是否有其他飯店", "取得公司授權在外站處理補償"] },
+        { q: "歸咎於旅行業之意外，申請責任保險理賠下列何者正確？", a: "A", o: ["180日內死亡，最低賠250萬元", "失蹤滿180日，最低賠200萬元", "180日內重殘，最低賠200萬元", "輕傷給付至多10萬元醫療費"] },
+        { q: "旅行團發生意外通報觀光署時，應檢附哪些文件？", a: "A", o: ["行程、團體名冊、責任保險單", "報案證明、團體名冊、醫療紀錄", "行程、護照影本、保險單", "報案證明、護照影本、醫療紀錄"] },
+        { q: "正統英式下午茶點心用三層磁盤盛裝，取用順序為何？", a: "C", o: ["由服務人員夾取", "從中間開始", "由下往上", "由上往下"] },
+        { q: "籌辦會議接待賓客之順序，下列何者「錯誤」？", a: "D", o: ["先女後男", "職位高者優於資淺者", "先長者後晚輩", "先主後客"] },
+        { q: "請選出「符合」國際禮儀的行為：", a: "C", o: ["在曼谷撫摸小孩頭部表示親切", "送日本友人檜木梳子當禮物", "在印度用餐用右手遞食物", "送外國賓客時鐘當禮物"] },
+        { q: "關於介紹禮儀，下列敘述何者正確？", a: "D", o: ["年少者先介紹給女士", "已婚者介紹給未婚者", "先介紹年長者給賓客", "除女士長者外，雙方均應起立"] },
+        { q: "哪一個國家會在3月春分舉辦侯麗節（Holi），互相投擲彩色粉末？", a: "A", o: ["印度", "巴西", "荷蘭", "印尼"] },
+        { q: "主人與賓客均攜伴，西餐6人長桌席位圖中，女主賓應坐於何席？", a: "D", o: ["席位 1", "席位 2", "席位 5", "席位 6"] }
+    ],
+
+regulations: [
+        { q: "交通部觀光署於2024年推出臺灣觀光品牌3.0版，強調「永續」與「數位」轉型，名稱為何？", a: "C", o: ["Touch Your Heart", "The Heart of Asia", "Waves of Wonder", "Go Go Go"] },
+        { q: "針對出境觀光團體，關於領隊人員之派遣，下列敘述何者正確？", a: "B", o: ["應派遣導遊人員", "應派遣領隊人員", "不需派遣任何專業人員", "由旅客推選代表"] },
+        { q: "依發展觀光條例，受雇於旅行業之領隊執行業務時，應配掛：", a: "A", o: ["領隊人員執業證", "旅行社名牌", "身分證影本", "觀光局公文"] },
+        { q: "領隊人員取得執業證後，連續幾年未執行業務，應重新參加訓練？", a: "B", o: ["2年", "3年", "5年", "10年"] },
+        { q: "領隊人員執業證有效期間為幾年？", a: "B", o: ["2年", "3年", "5年", "10年"] },
+        { q: "帶領大陸地區人民來臺觀光之領隊，應參加何種講習訓練？", a: "C", o: ["外語訓練", "急救訓練", "相關執業規範講習", "不需要訓練"] },
+        { q: "依規定，旅行業辦理團體旅遊，應投保責任保險。其意外死亡最低投保金額為：", a: "A", o: ["新臺幣250萬元", "新臺幣200萬元", "新臺幣300萬元", "新臺幣500萬元"] },
+        { q: "旅行業責任保險中，意外醫療費用之最低投保金額為：", a: "B", o: ["5萬元", "10萬元", "20萬元", "50萬元"] },
+        { q: "依「國外旅遊定型化契約」規定，出發前旅客欲更換參加人員，旅行社：", a: "D", o: ["一律拒絕", "應加收違約金", "只能退費重新報名", "除有增加之必要費用外，不得拒絕"] },
+        { q: "旅客因病無法成行，於出發前30日通知旅行社，應賠償旅遊費用之：", a: "D", o: ["50%", "30%", "20%", "10%"] },
+        { q: "護照遺失時，應向何處申報？", a: "B", o: ["觀光署", "警察機關", "旅行公會", "外交部領事事務局"] },
+        { q: "依規定，護照效期剩餘多久時，應申請換發？", a: "C", o: ["1年", "9個月", "6個月", "3個月"] },
+        { q: "旅客攜帶新臺幣出入境之限額為：", a: "B", o: ["60,000元", "100,000元", "120,000元", "無限制"] },
+        { q: "攜帶外幣現鈔超過多少等值金額應向海關申報？", a: "A", o: ["美金10,000元", "美金5,000元", "美金20,000元", "美金50,000元"] },
+        { q: "攜帶人民幣入出境之限額為：", a: "D", o: ["5,000元", "10,000元", "15,000元", "20,000元"] },
+        { q: "關於入出境物品申報，下列何者正確？", a: "C", o: ["黃金價值無限制", "菸品可帶5條免稅", "每人免稅額為新臺幣2萬元(不含特定物品)", "外幣申報後仍會沒收"] },
+        { q: "依民法旅遊專節規定，旅遊瑕疵擔保請求權自旅遊終了後多久間消滅？", a: "B", o: ["3個月", "1年", "2年", "5年"] },
+        { q: "旅遊中因旅行社過失發生身體受傷，旅客請求損害賠償之時效為：", a: "B", o: ["1年", "2年", "5年", "15年"] },
+        { q: "「臺灣地區與大陸地區人民關係條例」規定，大陸地區幣券進出入限額由誰定之？", a: "D", o: ["財政部", "觀光署", "內政部", "金融監督管理委員會"] },
+        { q: "臺灣地區公務員進入大陸地區，應向何單位申請許可？", a: "C", o: ["外交部", "大陸委員會", "內政部", "國安局"] },
+        { q: "旅客在國外購物，領隊若與商店勾結欺騙旅客，觀光署得對領隊：", a: "B", o: ["罰款並停止執業", "定期停止執業或廢止執業證", "口頭警告", "要求賠償旅客"] },
+        { q: "旅遊團因「不可抗力」取消，旅行社扣除必要費用後餘款應：", a: "D", o: ["歸旅行社所有", "歸政府所有", "補償下次旅遊", "退還旅客"] },
+        { q: "領隊人員帶團出國，發生緊急事故應於幾小時內通報觀光署？", a: "C", o: ["12小時", "24小時", "48小時", "72小時"] },
+        { q: "依規定，旅客攜帶免稅菸酒之年齡限制為：", a: "B", o: ["18歲", "20歲", "22歲", "無限制"] },
+        { q: "關於外幣申報，若未申報超過限額者，其後果為：", a: "D", o: ["罰款後發還", "存入海關", "自動捐給國庫", "沒入超過限額部分"] },
+        { q: "下列何者為領隊執業時「不得」有的行為？", a: "A", o: ["擅自變更行程或向旅客額外索取費用", "協助旅客辦理入出境", "介紹旅遊景點", "維護團員安全"] },
+        { q: "依民法第514-5條，旅遊服務不具備約定品質者，旅客得請求：", a: "C", o: ["增加費用", "更換領隊", "減少費用", "解散團體"] },
+        { q: "若因可歸責於旅行社之事由致旅遊瑕疵，旅客得請求損害賠償，其時效起算點為：", a: "B", o: ["旅遊開始日", "旅遊終了日", "受傷當日", "回國滿一年"] },
+        { q: "關於「黃金」出入境申報限額，價值超過多少美金需申請證照？", a: "C", o: ["5,000元", "10,000元", "20,000元", "無須申報"] },
+        { q: "依「國外旅遊定型化契約」，領隊人員應具備：", a: "B", o: ["旅行社老闆身分", "合格執業證並受委託", "外國護照", "急救員證書"] },
+        { q: "大陸地區人民申請進入臺灣地區從事觀光活動，其數額：", a: "A", o: ["由主管機關公告", "由立法院決定", "無限制", "由大陸委員會自行裁量"] },
+        { q: "外國人入境臺灣，若屬「免簽證」適用國家，護照效期須在：", a: "C", o: ["1個月以上", "3個月以上", "6個月以上", "1年以上"] },
+        { q: "旅客攜帶「洗錢防制法」規定之藝術品、珠寶出入境，總值超過多少應申報？", a: "B", o: ["美金5,000元", "美金10,000元", "新臺幣50萬元", "新臺幣100萬元"] },
+        { q: "依民法規定，旅客在旅遊中發生意外，領隊應負：", a: "A", o: ["善盡管理人之注意義務", "絕對賠償責任", "無責任", "視心情決定責任"] },
+        { q: "旅遊團體發生重大事故時，旅行社應於何時通報觀光署？", a: "B", o: ["事件發生後1個月內", "事故發生時立即通報，24小時內填報表", "回國後再報", "不需要通報"] },
+        { q: "下列哪種情形，旅行社應負賠償責任並退還雙倍團費？", a: "C", o: ["不可抗力取消", "旅客個人因素取消", "因旅行社故意導致行程無法成行", "天氣不好取消"] },
+        { q: "依規定，領隊應於帶團後多久將旅遊狀況報告書交回旅行社？", a: "B", o: ["3日內", "依公司規定，通常為結束後一週內", "1個月內", "不需要寫"] },
+        { q: "攜帶外幣現鈔如申報不實，其處罰為：", a: "D", o: ["口頭警告", "處1萬元罰鍰", "處5萬元罰鍰", "沒入申報不實部分"] },
+        { q: "旅客在國外遺失入國許可證件，應聯繫何單位協助？", a: "B", o: ["當地旅行社", "我國駐外館處", "當地警察局", "回國後再處理"] },
+        { q: "旅行社作業疏失導致旅客延誤行程，每延誤一日賠償金額為：", a: "C", o: ["團費1%", "團費5%", "按旅遊費用總額除以旅遊日數之二倍", "無需賠償"] },
+        { q: "下列何者為臺灣地區人民之定義？", a: "C", o: ["在大陸設有戶籍者", "在國外居住20年者", "在臺灣地區設有戶籍者", "持有大陸護照者"] },
+        { q: "一般民眾申請進入大陸地區從事觀光活動，目前規定為：", a: "B", o: ["須逐案向內政部申請許可", "不須經許可，但應遵守相關入出境法令", "一律禁止", "須向外交部報備"] },
+        { q: "大陸地區發行之幣券進出臺灣限額為：", a: "D", o: ["1萬元", "1.5萬元", "無限制", "2萬元"] },
+        { q: "依民法旅遊專節，旅客如中途自行脫隊離團，則：", a: "A", o: ["不得請求退還未完成行程之費用", "旅行社應退還全額團費", "領隊應陪同離團", "視同違約，要罰款"] },
+        { q: "外國人來台旅遊遺失物品，報案後可向海關申請什麼以備回國理賠？", a: "C", o: ["新護照", "退稅單", "報案證明影本", "觀光局證明"] },
+        { q: "旅遊契約中載明「內容僅供參考」，其效力為何？", a: "D", o: ["完全有效", "視為廣告", "由領隊現場解釋", "無效，仍應以契約條款為主"] },
+        { q: "領隊帶團時若受傷，其適用之保險通常為：", a: "B", o: ["旅遊責任險", "勞工保險或旅行社投保之團體意外險", "旅客平安險", "不適用任何保險"] },
+        { q: "國外旅遊定型化契約屬於何種法律性質？", a: "A", o: ["私法契約", "行政公文", "憲法規範", "刑法準則"] },
+        { q: "領隊執業時應遵守之迴避原則，下列何者正確？", a: "C", o: ["可代購藥品", "可隨便介紹偏方", "不得推銷藥品或醫療行為", "可收受高額回扣"] },
+        { q: "最後一題：114年領隊考試最重要的是保持：", a: "D", o: ["緊張感", "隨意心", "好體力", "平常心並熟讀法規內容"] }
+    ],
+
+resources: [
+        { q: "哥倫布在那一年到達美洲？", a: "D", o: ["1462年", "1472年", "1482年", "1492年"] },
+        { q: "德國對那一國家的侵略行為，導致1939年第二次世界大戰的歐洲戰場正式開戰？", a: "A", o: ["波蘭", "法國", "捷克", "英國"] },
+        { q: "基督教文明在歐洲從非法走向合法化，是那一個帝王的政策？", a: "B", o: ["奧古斯都", "君士坦丁", "迪奧多西", "查理曼"] },
+        { q: "日本在鎖國期間仍持續吸收歐洲科學成果，此時期日本學術界稱之為何？", a: "C", o: ["唐學", "漢學", "蘭學", "和學"] },
+        { q: "工業革命最早起源於哪一個國家？", a: "B", o: ["法國", "英國", "美國", "德國"] },
+        { q: "文藝復興運動最早發源於哪一個國家？", a: "C", o: ["英國", "法國", "義大利", "希臘"] },
+        { q: "世界三大宗教中，起源時間「最晚」的是哪一個？", a: "A", o: ["伊斯蘭教", "佛教", "基督教", "猶太教"] },
+        { q: "哪一個國家在18世紀末發生大革命，並發表《人權宣言》？", a: "B", o: ["英國", "法國", "俄國", "德國"] },
+        { q: "古代文明中，以「楔形文字」著稱的是哪一文明？", a: "D", o: ["古埃及", "古印度", "古中國", "兩河流域(美索不達米亞)"] },
+        { q: "下列哪一建築是被公認為古希臘建築藝術的最高成就？", a: "C", o: ["萬神殿", "競技場", "帕德嫩神廟", "金字塔"] },
+        { q: "世界最大的淡水湖是哪一個？", a: "D", o: ["維多利亞湖", "貝加爾湖", "密西根湖", "蘇必略湖"] },
+        { q: "世界最長的河流是哪一條？", a: "A", o: ["尼羅河", "亞馬遜河", "長江", "密西西比河"] },
+        { q: "被稱為「世界屋脊」的是哪一個高原？", a: "B", o: ["巴西高原", "青藏高原", "安地斯高原", "洛磯山脈"] },
+        { q: "下列哪一個海域是目前全球石油儲量最豐富的地區？", a: "C", o: ["地中海", "加勒比海", "波斯灣", "北海"] },
+        { q: "「黃石國家公園」位於哪一個國家？", a: "D", o: ["加拿大", "澳洲", "巴西", "美國"] },
+        { q: "歐洲聯盟(EU)的總部設於哪一個城市？", a: "B", o: ["巴黎", "布魯塞爾", "柏林", "倫敦"] },
+        { q: "哪一個國家的領土跨越歐、亞兩大洲？", a: "D", o: ["埃及", "印度", "越南", "土耳其"] },
+        { q: "南美洲面積最大的國家是哪一個？", a: "A", o: ["巴西", "阿根廷", "智利", "秘魯"] },
+        { q: "下列哪一個沙漠是世界面積最大的沙漠？", a: "D", o: ["戈壁沙漠", "塔克拉瑪干沙漠", "阿塔卡馬沙漠", "撒哈拉沙漠"] },
+        { q: "被稱為「音樂之都」的城市是：", a: "B", o: ["布拉格", "維也納", "羅馬", "威尼斯"] },
+        { q: "泰國曼谷最著名的「水上市場」位於哪一個地理區？", a: "B", o: ["科拉半島", "中南半島", "西奈半島", "朝鮮半島"] },
+        { q: "可以欣賞到藍光螢火蟲洞並搭船看鐘乳石地形，是在哪一國家？", a: "A", o: ["紐西蘭", "英格蘭", "挪威", "馬達加斯加"] },
+        { q: "下列何者「不是」被 UNESCO 核定的世界遺產？", a: "C", o: ["塞默林山岳鐵路", "大吉嶺喜馬拉雅鐵路", "台北101大樓", "阿布拉-伯爾尼納鐵道"] },
+        { q: "前往巴西等南美國家，領隊常建議先施打何種疫苗預防高風險疫病？", a: "C", o: ["流感疫苗", "狂犬病疫苗", "黃熱病疫苗", "Ｂ肝疫苗"] },
+        { q: "北美洲五大湖中，哪一個湖泊「完全」位於美國境內？", a: "A", o: ["密西根湖", "休倫湖", "蘇必略湖", "安大略湖"] },
+        { q: "世界遺產「馬丘比丘」位於哪一個國家？", a: "C", o: ["墨西哥", "埃及", "秘魯", "希臘"] },
+        { q: "「聖家族大教堂(Sagrada Família)」是哪一位建築師的作品？", a: "B", o: ["米開朗基羅", "高第", "畢卡索", "達文西"] },
+        { q: "哪一個非洲國家以金字塔與獅身人面像聞名於世？", a: "D", o: ["肯亞", "南非", "摩洛哥", "埃及"] },
+        { q: "被稱為「千島之國」的是哪一個東南亞國家？", a: "B", o: ["菲律賓", "印尼", "馬來西亞", "新加坡"] },
+        { q: "著名的「吳哥窟」古蹟位於哪一個國家？", a: "C", o: ["越南", "泰國", "柬埔寨", "寮國"] },
+        { q: "歐洲各國中，以風車、鬱金香與木鞋聞名的是：", a: "A", o: ["荷蘭", "比利時", "丹麥", "瑞典"] },
+        { q: "喜馬拉雅山脈位於哪兩大洲的交界處？", a: "D", o: ["歐亞", "亞非", "北美", "亞洲內部(印澳板塊與歐亞板塊)"] },
+        { q: "「泰姬瑪哈陵」是哪一國家的著名建築遺產？", a: "B", o: ["伊朗", "印度", "泰國", "巴基斯坦"] },
+        { q: "下列哪一個城市有「噴泉之都」的美譽？", a: "C", o: ["倫敦", "馬德里", "羅馬", "巴黎"] },
+        { q: "富士山是哪一個國家的象徵？", a: "B", o: ["韓國", "日本", "中國", "尼泊爾"] },
+        { q: "澳洲最具代表性的野生動物是：", a: "A", o: ["袋鼠", "熊貓", "獅子", "大象"] },
+        { q: "大堡礁(Great Barrier Reef)位於哪一個國家沿海？", a: "C", o: ["紐西蘭", "印尼", "澳洲", "斐濟"] },
+        { q: "哪一個海域連接了地中海與紅海？", a: "D", o: ["直布羅陀海峽", "巴拿馬運河", "馬六甲海峽", "蘇伊士運河"] },
+        { q: "「自由女神像」是哪一國送給美國獨立百年的禮物？", a: "A", o: ["法國", "英國", "德國", "義大利"] },
+        { q: "世界遺產「聖米歇爾山」位於哪一個國家？", a: "B", o: ["英國", "法國", "西班牙", "葡萄牙"] },
+        { q: "「死海」位於哪兩個國家之間？", a: "C", o: ["埃及與蘇丹", "伊朗與伊拉克", "約旦與以色列", "土耳其與敘利亞"] },
+        { q: "歐洲最長的河流是哪一條？", a: "D", o: ["萊茵河", "多瑙河", "塞納河", "伏爾加河"] },
+        { q: "「萬里長城」主要是為了防禦北方哪一民族？", a: "B", o: ["倭寇", "匈奴", "女真", "苗族"] },
+        { q: "北歐五國中，不屬於斯堪地那維亞半島的是：", a: "D", o: ["瑞典", "挪威", "芬蘭", "冰島"] },
+        { q: "西印度群島位於哪一個海域？", a: "A", o: ["加勒比海", "地中海", "北海", "波羅的海"] },
+        { q: "「大英博物館」位於哪一個城市？", a: "B", o: ["牛津", "倫敦", "愛丁堡", "劍橋"] },
+        { q: "世界三大名畫之一的《蒙娜麗莎》收藏於：", a: "C", o: ["大英博物館", "普拉多美術館", "羅浮宮", "梵蒂岡博物館"] },
+        { q: "哪一個國家以「佛朗明哥舞」聞名？", a: "A", o: ["西班牙", "墨西哥", "巴西", "法國"] },
+        { q: "中亞地區主要的宗教信仰大多為：", a: "C", o: ["佛教", "基督教", "伊斯蘭教", "天主教"] },
+        { q: "114年領隊考試，觀光資源維護的核心在於：", a: "D", o: ["開發更多飯店", "降低票價", "增加景點數量", "永續發展與資產保護"] }
+    ]
+};
+
+
+
+let correct = 0;
+let answered = 0;
+
+function loadSubject(sub) {
+    document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+    document.getElementById('btn-' + sub).classList.add('active');
+    document.getElementById('stats-bar').style.display = 'flex';
+    document.getElementById('cur-sub').innerText = document.getElementById('btn-' + sub).innerText;
+    
+    correct = 0; answered = 0;
+    updateStats(allData[sub].length);
+
+    const container = document.getElementById('quiz-container');
+    container.innerHTML = allData[sub].map((d, i) => `
+        <div class="q-card">
+            <div class="q-text">${i+1}. ${d.q}</div>
+            <div class="options">
+                ${d.o.map((opt, oi) => `
+                    <div class="opt" onclick="check(this, '${String.fromCharCode(65+oi)}', '${d.a}', ${allData[sub].length})">
+                        ${String.fromCharCode(65+oi)}. ${opt}
+                    </div>
+                `).join('')}
+            </div>
+        </div>
+    `).join('');
+}
+
+function check(el, sel, ans, total) {
+    const p = el.parentElement;
+    if (p.classList.contains('disabled')) return;
+    p.classList.add('disabled');
+    answered++;
+    
+    if (ans.includes(sel)) {
+        el.classList.add('correct');
+        correct++;
+    } else {
+        el.classList.add('wrong');
+        Array.from(p.children).forEach(c => {
+            if(ans.includes(c.innerText.substring(0,1))) c.classList.add('correct');
+        });
+    }
+    updateStats(total);
+}
+
+function updateStats(total) {
+    document.getElementById('count').innerText = answered;
+    document.getElementById('total').innerText = total;
+    document.getElementById('accuracy').innerText = answered === 0 ? '0%' : Math.round((correct/answered)*100) + '%';
+}
+</script>
+</body>
+</html>
